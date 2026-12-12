@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Water-matter</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #f4f8fb);
+      --text: var(--tg-theme-text-color, #0f172a);
+      --hint: var(--tg-theme-hint-color, #64748b);
+      --btn: var(--tg-theme-button-color, #0284c7);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --card: var(--tg-theme-secondary-bg-color, #ffffff);
+      --accent: #0ea5e9;
+      --accent-deep: #0369a1;
+      --success: #10b981;
+      --border: rgba(148, 163, 184, 0.22);
+      --soft-blue: rgba(14, 165, 233, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 16px 32px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.16), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 2px 4px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--soft-blue);
+      color: var(--accent-deep);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--hint);
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .badge-percent {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28);
+    }
+
+    .progress-num {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      margin: 12px 0 10px;
+    }
+
+    .progress-num span.goal-part {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--hint);
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 14px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #0284c7, #2563eb);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-fill.done {
+      background: linear-gradient(90deg, #34d399, #10b981, #059669);
+    }
+
+    .norms {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .norm-box {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .norm-label {
+      font-size: 12px;
+      color: var(--hint);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .norm-val {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .weight-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.07);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .grid-add {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn-add {
+      background: linear-gradient(145deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      padding: 15px 10px;
+      font-size: 15px;
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .btn-add small {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.88;
+    }
+
+    .btn-save {
+      background: linear-gradient(145deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      padding: 0 18px;
+      font-size: 14px;
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 12px;
+      font-size: 13.5px;
+      background: transparent;
+      color: var(--hint);
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+    }
+
+    /* Недельный календарь */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .day-col {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1.5px solid transparent;
+      border-radius: 15px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .day-col.today {
+      border-color: rgba(14, 165, 233, 0.45);
+    }
+
+    .day-col.selected {
+      background: var(--soft-blue);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .day-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hint);
+      text-transform: uppercase;
+    }
+
+    .day-num {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .mini-track {
+      width: 10px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 1.5px;
+    }
+
+    .mini-fill {
+      width: 100%;
+      height: 0%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      transition: height 0.3s ease;
+    }
+
+    .mini-fill.done {
+      background: linear-gradient(180deg, #34d399, #10b981);
+    }
+
+    .day-ml {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text);
+      opacity: 0.85;
+    }
+
+    .selected-info {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(148, 163, 184, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .selected-info strong {
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="brand-pill">💧 WATER-MATTER</div>
+        <h1 id="title">Трекер воды</h1>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hero-top">
+        <div>
+          <p class="sub" id="status">Укажите вес для расчета нормы</p>
+        </div>
+        <div class="badge-percent" id="percentBadge">0%</div>
+      </div>
+
+      <div class="progress-num">
+        <span id="current">0</span> <span class="goal-part">/ <span id="pureGoalText">0</span> мл</span>
+      </div>
+
+      <div class="bar-bg">
+        <div class="bar-fill" id="bar"></div>
+      </div>
+
+      <div class="norms">
+        <div class="norm-box">
+          <div class="norm-label">Вся жидкость (вес × 30 мл)</div>
+          <div class="norm-val"><span id="totalFluidText">0</span> мл</div>
+        </div>
+        <div class="norm-box">
+          <div class="norm-label">Чистая вода (48%)</div>
+          <div class="norm-val"><span id="pureWaterText">0</span> мл</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Добавить воду сегодня</span>
+        <span class="sub" id="todayLabel"></span>
+      </div>
+      <div class="grid-add">
+        <button class="btn-add" onclick="addWater(150)">+150 мл<small>стакан</small></button>
+        <button class="btn-add" onclick="addWater(250)">+250 мл<small>кружка</small></button>
+        <button class="btn-add" onclick="addWater(500)">+500 мл<small>бутылка</small></button>
+      </div>
+      <button class="btn-reset" onclick="resetToday()">Сбросить прогресс за сегодня</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Календарь за неделю</span>
+        <span class="sub" id="weekAvg"></span>
+      </div>
+      <div class="week-grid" id="weekGrid"></div>
+      <div class="selected-info" id="selectedInfo">
+        <span id="selectedDateText">Выберите день</span>
+        <strong id="selectedAmountText">0 мл</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Параметры расчета</span>
+      </div>
+      <p class="sub">Введите вес в килограммах — нормы пересчитаются автоматически</p>
+      <div class="weight-row">
+        <input type="number" id="weightInput" min="20" max="300" step="0.5" placeholder="Например, 70" />
+        <button class="btn-save" onclick="saveWeight()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const user = tg?.initDataUnsafe?.user;
+    if (user?.first_name) {
+      document.getElementById("title").textContent = `Привет, ${user.first_name}!`;
+    }
+
+    const WEEKDAYS = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+    const WEIGHT_KEY = "water_matter_weight_kg";
+
+    let weight = Number(localStorage.getItem(WEIGHT_KEY) || 70);
+    document.getElementById("weightInput").value = weight;
+
+    function formatLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDayAmount(dateKey) {
+      return Number(localStorage.getItem(`water_${dateKey}`) || 0);
+    }
+
+    function setDayAmount(dateKey, val) {
+      localStorage.setItem(`water_${dateKey}`, String(Math.max(0, Math.round(val))));
+    }
+
+    function getNorms(kg) {
+      const safeWeight = kg > 0 ? kg : 70;
+      const totalFluid = Math.round(safeWeight * 30);
+      const pureWater = Math.round(totalFluid * 0.48);
+      return { totalFluid, pureWater };
+    }
+
+    function getLast7Days() {
+      const days = [];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = formatLocalDateKey(d);
+        days.push({
+          date: d,
+          key,
+          weekday: WEEKDAYS[d.getDay()],
+          dayNum: d.getDate(),
+          isToday: i === 0,
+          amount: getDayAmount(key)
+        });
+      }
+      return days;
+    }
+
+    const todayKey = formatLocalDateKey(new Date());
+    let selectedKey = todayKey;
+
+    function saveWeight() {
+      const val = parseFloat(document.getElementById("weightInput").value);
+      if (!val || val < 20 || val > 300) return;
+      weight = val;
+      localStorage.setItem(WEIGHT_KEY, String(weight));
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred("success");
+      }
+      render();
+    }
+
+    function addWater(ml) {
+      const current = getDayAmount(todayKey);
+      setDayAmount(todayKey, current + ml);
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred("medium");
+      }
+      render();
+    }
+
+    function resetToday() {
+      setDayAmount(todayKey, 0);
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred("light");
+      }
+      render();
+    }
+
+    function selectDay(key) {
+      selectedKey = key;
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.selectionChanged();
+      }
+      render();
+    }
+
+    function render() {
+      const { totalFluid, pureWater } = getNorms(weight);
+      const todayAmount = getDayAmount(todayKey);
+      const percent = pureWater > 0 ? Math.min(100, Math.round((todayAmount / pureWater) * 100)) : 0;
+      const isDone = todayAmount >= pureWater;
+      const left = Math.max(0, pureWater - todayAmount);
+
+      document.getElementById("current").textContent = todayAmount;
+      document.getElementById("pureGoalText").textContent = pureWater;
+      document.getElementById("totalFluidText").textContent = totalFluid;
+      document.getElementById("pureWaterText").textContent = pureWater;
+      document.getElementById("percentBadge").textContent = `${percent}%`;
+
+      const bar = document.getElementById("bar");
+      bar.style.width = `${percent}%`;
+      bar.classList.toggle("done", isDone);
+
+      document.getElementById("status").textContent = isDone
+        ? `Норма чистой воды (${pureWater} мл) выполнена · Вес ${weight} кг`
+        : `Вес ${weight} кг · Осталось до нормы чистой воды: ${left} мл`;
+
+      const now = new Date();
+      document.getElementById("todayLabel").textContent =
+        now.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+
+      const days = getLast7Days();
+      const weekGrid = document.getElementById("weekGrid");
+      weekGrid.innerHTML = "";
+
+      let weekSum = 0;
+
+      days.forEach((d) => {
+        weekSum += d.amount;
+        const fillPct = pureWater > 0 ? Math.min(100, Math.round((d.amount / pureWater) * 100)) : 0;
+        const dayDone = d.amount >= pureWater && pureWater > 0;
+
+        const col = document.createElement("div");
+        col.className = [
+          "day-col",
+          d.isToday ? "today" : "",
+          d.key === selectedKey ? "selected" : ""
+        ].filter(Boolean).join(" ");
+        col.onclick = () => selectDay(d.key);
+
+        const shortMl = d.amount >= 1000 ? `${(d.amount / 1000).toFixed(1)}л` : `${d.amount}`;
+
+        col.innerHTML = `
+          <div class="day-name">${d.isToday ? "Сег" : d.weekday}</div>
+          <div class="day-num">${d.dayNum}</div>
+          <div class="mini-track">
+            <div class="mini-fill ${dayDone ? "done" : ""}" style="height: ${fillPct}%"></div>
+          </div>
+          <div class="day-ml">${shortMl}</div>
+        `;
+        weekGrid.appendChild(col);
+      });
+
+      const avg = Math.round(weekSum / 7);
+      document.getElementById("weekAvg").textContent = `Среднее: ${avg} мл/д`;
+
+      const chosen = days.find((item) => item.key === selectedKey) || days[days.length - 1];
+      const formattedDate = chosen.date.toLocaleDateString("ru-RU", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      });
+      document.getElementById("selectedDateText").textContent =
+        chosen.isToday ? `Сегодня (${formattedDate})` : formattedDate;
+      document.getElementById("selectedAmountText").textContent =
+        `${chosen.amount} / ${pureWater} мл`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
